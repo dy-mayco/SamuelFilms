@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SamuelFilms - Catálogo Imersivo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="cabecalho-container">
+            <h1 class="logo S_Films"> <img class="logo-site" src="img/S_films.png" alt="Logo Samuel Films"> </h1>
+            <h1>SamuelFilms</h1>
+        </div>
+        
+        <p class="instrucao">Passe o mouse para ouvir a sinopse. <strong>Clique no quadrado</strong> para ouvir o som ambiente do filme.</p>
+    </header>
+
+    <main class="catalogo">
+        
+        <article class="filme-card" role="button" tabindex="0" aria-label="Filme O Som do Silêncio. Clique para ouvir o som da bateria.">
+            <div>
+                <h2>O Som do Silêncio</h2>
+                <div class="info-texto">
+                    <p><strong>Gênero:</strong> Drama.</p>
+                    <p>A vida de um baterista de heavy-metal muda totalmente quando ele percebe que está perdendo a audição.</p>
+                </div>
+            </div>
+            
+            <audio>
+                <source src="som_bateria.mp3" type="audio/mpeg">
+            </audio>
+            <div class="ajuda-clique">(Clique para sentir o som da bateria)</div>
+        </article>
+
+        <article class="filme-card" role="button" tabindex="0" aria-label="Filme Interestelar. Clique para ouvir o som do espaço.">
+            <div>
+                <h2>Interestelar</h2>
+                <div class="info-texto">
+                    <p><strong>Gênero:</strong> Ficção Científica.</p>
+                    <p>Um grupo de astronautas viaja através de um buraco de minhoca em busca de um novo lar para a humanidade.</p>
+                </div>
+            </div>
+
+            <audio>
+                <source src="som_espaco.mp3" type="audio/mpeg">
+            </audio>
+            <div class="ajuda-clique">(Clique para ouvir o som do espaço)</div>
+        </article>
+
+        <article class="filme-card" role="button" tabindex="0" aria-label="Filme Vingadores. Clique para ouvir o som da batalha.">
+            <div>
+                <h2>Vingadores: Ultimato</h2>
+                <div class="info-texto">
+                    <p><strong>Gênero:</strong> Ação.</p>
+                    <p>Após eventos devastadores, o universo está em ruínas e os heróis precisam se reunir para restaurar a ordem.</p>
+                </div>
+            </div>
+
+            <audio>
+                <source src="som_batalha.mp3" type="audio/mpeg">
+            </audio>
+            <div class="ajuda-clique">(Clique para ouvir o som da batalha)</div>
+        </article>
+
+    </main>
+
+    <script>
+        const synth = window.speechSynthesis;
+        const cards = document.querySelectorAll('.filme-card');
+
+        // --- Função para a voz do robô ---
+        function falar(texto) {
+            synth.cancel(); 
+            const utterance = new SpeechSynthesisUtterance(texto);
+            utterance.lang = 'pt-BR';
+            utterance.rate = 1.1; 
+            synth.speak(utterance);
+        }
+
+        // --- Função para Parar Tudo (Reset) ---
+        function pararTudo() {
+            synth.cancel(); 
+            document.querySelectorAll('audio').forEach(audio => {
+                audio.pause(); 
+                audio.currentTime = 0; 
+            });
+            document.querySelectorAll('.filme-card').forEach(c => {
+                c.classList.remove('tocando'); 
+            });
+        }
+
+        // --- Lógica de Interação nos Cards ---
+        cards.forEach(card => {
+            const audioFilme = card.querySelector('audio');
+            const titulo = card.querySelector('h2').innerText;
+            const descricao = card.querySelector('.info-texto').innerText;
+            const textoSinopse = `Filme: ${titulo}. ${descricao}`;
+
+            // 1. MOUSE ENTRA
+            card.addEventListener('mouseenter', () => {
+                if (audioFilme.paused) {
+                    card.classList.add('falando'); 
+                    falar(textoSinopse);
+                }
+            });
+
+            // 2. MOUSE SAI
+            card.addEventListener('mouseleave', () => {
+                synth.cancel();
+                card.classList.remove('falando');
+            });
+
+            // 3. CLIQUE
+            card.addEventListener('click', () => {
+                if (!audioFilme.paused) {
+                    audioFilme.pause();
+                    card.classList.remove('tocando');
+                    return;
+                }
+
+                pararTudo(); 
+                audioFilme.volume = 0.8; 
+                audioFilme.play(); 
+                card.classList.add('tocando'); 
+            });
+
+            // Acessibilidade (Teclado)
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    card.click();
+                }
+            });
+        });
+
+        // --- NOVA PARTE: INTRODUÇÃO AUTOMÁTICA ---
+        window.addEventListener('load', () => {
+            // setTimeout define o atraso (1000ms = 1 segundos)
+            setTimeout(() => {
+                const textoIntro = "Passe o mouse para ouvir a sinopse. Clique no quadrado para ouvir o som ambiente do filme!!";
+                falar(textoIntro);
+            }, 2000);
+        });
+
+        window.onbeforeunload = () => synth.cancel();
+    </script>
+</body>
+</html>
